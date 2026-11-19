@@ -3,6 +3,7 @@
 #   make build              -> `make build`   in each _submodules/*/ that has a Makefile
 #   make install            -> `make install` in each _submodules/*/ that has a Makefile
 #   make install-code-server -> install the built VSIXs into the compose code-server
+#   make sync-code-server-src -> checkout _refs/code-server at the compose tag
 #   make install-ssh        -> pick extensions + SSH hosts, build, install remotely
 #   make info               -> print the dev stack at a glance (read-only)
 #   make check-docs         -> README/docs index, link, and anchor check
@@ -15,7 +16,7 @@
 
 SUBMODULES := $(sort $(dir $(wildcard _submodules/*/Makefile)))
 
-.PHONY: build install list install-code-server install-ssh info check-docs
+.PHONY: build install list install-code-server sync-code-server-src install-ssh info check-docs
 
 build install:
 	@./local/make-all.sh $@ $(SUBMODULES)
@@ -25,6 +26,13 @@ build install:
 # (host `code` + host `code-server`). Run `make build` first.
 install-code-server:
 	@./local/install-code-server.sh
+
+# Point the _refs/code-server reference checkout at the exact tag the compose
+# code-server service builds from (BASE_IMAGE in docker-compose.yml), including
+# its lib/vscode submodule. Refuses to discard local changes unless forced:
+#   make sync-code-server-src ARGS=--force
+sync-code-server-src:
+	@bun scripts/sync-code-server-src.ts $(ARGS)
 
 # Interactive: pick extensions (multi-select) and SSH hosts (multi-select, from
 # ~/.ssh/config), build missing/stale VSIXs, and install into each host's

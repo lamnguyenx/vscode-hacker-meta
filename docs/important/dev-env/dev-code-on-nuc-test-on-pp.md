@@ -160,6 +160,10 @@ from `docker/code-server` (base `codercom/code-server:4.139.1`) and runs it with
   without per-extension `capabilities.untrustedWorkspaces`. The container only
   reaches the mounted git tree + config, so this is "trust the mounts".
 
+To read matching source, `make sync-code-server-src` checks out
+`_refs/code-server` at the tag the compose build uses (and syncs its
+`lib/vscode` submodule).
+
 Restart after any change (the `hotload` shell function = `kill` + `up -d --no-deps --force-recreate`):
 
 ```bash

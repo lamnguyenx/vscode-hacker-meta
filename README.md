@@ -82,8 +82,14 @@ with the repo and the git-ignored `exp/` state bind-mounted:
 ```bash
 docker compose up -d code-server chromium   # harness + local browser
 make install-code-server                    # load the built VSIXs into code-server
+make sync-code-server-src                   # point _refs/code-server at the same tag
 make info                                   # containers, probes, ports, versions
 ```
+
+`make sync-code-server-src` reads the compose `BASE_IMAGE` pin
+(`codercom/code-server:4.139.1`), checks out the matching `v4.139.1` tag in the
+`_refs/code-server` reference checkout, and syncs its `lib/vscode` submodule.
+It refuses to discard local changes unless run with `ARGS=--force`.
 
 Everything binds `0.0.0.0` with no auth by default, and code-server mounts the
 host Docker socket — trusted networks only.
