@@ -67,6 +67,33 @@ a rebuild, and `--jobs N` to change how many hosts install in parallel. Reload
 each target window once afterwards so a fresh extension host picks up the new
 build.
 
+## Dev harness (docker-compose)
+
+[docker-compose.yml](docker-compose.yml) defines the shared dev/test stack. Every
+service runs on the host network (hence no `ports:` blocks), as the host user,
+with the repo and the git-ignored `exp/` state bind-mounted:
+
+| Service | What it is | Address |
+|---|---|---|
+| `code-server` | The shared test harness. Built from [`docker/code-server`](docker/code-server) (pinned `codercom/code-server` + the Docker CLI), runs with `--auth none` and `--disable-workspace-trust`, mounts the host Docker socket, and pins REST Control to `:40620` | `https://localhost:9620` |
+| `chromium` | Headed Chromium on a Selkies canvas — the local CDP browser for the E2E suites and manual checks, no second machine needed | CDP `http://localhost:9324` · canvas `https://localhost:9325` |
+| `lamnguyenx.hacker-terminal-enhanced-webview-dev` | The real Hacker Terminal Enhanced history panel served in a plain browser, against a read-only mirror of its SQLite history, hot-reloading on save | `http://localhost:5199` |
+
+```bash
+docker compose up -d code-server chromium   # harness + local browser
+make install-code-server                    # load the built VSIXs into code-server
+make info                                   # containers, probes, ports, versions
+```
+
+Everything binds `0.0.0.0` with no auth by default, and code-server mounts the
+host Docker socket — trusted networks only.
+
+Details in
+[Dev on nuc, test on pp](docs/important/dev-env/dev-code-on-nuc-test-on-pp.md)
+(topology, TLS, the recovery runbook) and the terminal-enhanced submodule's
+[Browser dev harness](_submodules/vscode-hacker-terminal-enhanced/docs/important/internals/browser-dev-harness.md)
+doc.
+
 ## Docs
 
 ### [Dev environment](docs/important/dev-env/)

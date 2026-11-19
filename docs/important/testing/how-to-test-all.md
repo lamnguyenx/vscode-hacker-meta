@@ -90,6 +90,10 @@ CDP_PORT=9324 make -C _submodules/vscode-hacker-terminal-enhanced test-e2e
 - Details:
   [`dev-code-on-nuc-test-on-pp.md#local-alternative-the-chromium-compose-service`](../dev-env/dev-code-on-nuc-test-on-pp.md#local-alternative-the-chromium-compose-service)
   and the [`2026-11-04` design log](../../plans/2026/11/04/2026-11-04-headed-chromium-and-make-info.md).
+- The same compose file defines the other services too — the `code-server`
+  harness itself and the terminal-enhanced webview dev harness (`:5199`); the
+  [README dev-harness section](../../../README.md#dev-harness-docker-compose)
+  summarizes all three.
 
 ### Environment mechanics (reference stack)
 
@@ -613,7 +617,11 @@ and say so in the docs:
 - **Test webview JS without a host.** Run the real webview bundle in a plain
   page with a stubbed `acquireVsCodeApi`, serve the built CSS, and flip the page
   title to PASS/FAIL. Great for cross-renderer logic that doesn't need the
-  extension host.
+  extension host. The terminal-enhanced extension ships exactly this as the
+  [`lamnguyenx.hacker-terminal-enhanced-webview-dev` compose service](../../../_submodules/vscode-hacker-terminal-enhanced/docs/important/internals/browser-dev-harness.md)
+  (`docker compose up -d lamnguyenx.hacker-terminal-enhanced-webview-dev` →
+  `http://localhost:5199`): the real history panel, hot-reloading on save,
+  against a read-only mirror of the extension's SQLite history.
 - **Fully detach long-lived helper servers** so a dead shell can't take them
   down: `( nohup <cmd> </dev/null >>log 2>&1 & )`. Verify with a `curl` status
   code before blaming the extension.
@@ -784,4 +792,8 @@ The rules above are implemented here (paths relative to the meta repo):
   vs JSON body, loopback-only bind; a local fixture server is the oracle for
   `custom.registerEventHandler` / `custom.registerExternalFormatter`; the
   status-bar `RC Port:` item and the `<port>.pid` file are the visible oracles)
-- Compose env pin: `docker-compose.yml` (`HACKER_REST_CONTROL_PORT`)
+- Compose stack: [`docker-compose.yml`](../../../docker-compose.yml) — the
+  `code-server` harness (`--disable-workspace-trust`, REST port pinned via
+  `HACKER_REST_CONTROL_PORT`), the local `chromium` CDP browser, and the
+  terminal-enhanced webview dev harness; overview in the
+  [README](../../../README.md#dev-harness-docker-compose)
