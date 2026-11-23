@@ -19,3 +19,7 @@
 [submodule "_submodules/vscode-hacker-terminal-enhanced"]
 	path = _submodules/vscode-hacker-terminal-enhanced
 	url = git@github.com:lamnguyenx/vscode-hacker-terminal-enhanced.git
+[submodule "_submodules/vscode-hacker-layout"]
+	path = _submodules/vscode-hacker-layout
+	url = git@github.com:lamnguyenx/vscode-hacker-layout.git
+	branch = main
